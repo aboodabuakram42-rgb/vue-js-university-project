@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حل امتحان Vue.js 3 - تصميم مواقع تفاعلية متقدم</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 28px 16px; font-family: Tahoma, Arial, sans-serif; background: #f3f5f8; color: #202938; line-height: 1.8; }
+    .page { max-width: 1000px; margin: auto; }
+    header { background: #183b56; color: white; padding: 24px; border-radius: 14px; margin-bottom: 22px; }
+    header h1 { margin: 0 0 8px; font-size: 25px; }
+    header p { margin: 0; color: #e5edf4; }
+    .card { background: white; border: 1px solid #dce3eb; border-radius: 14px; padding: 22px; margin: 18px 0; box-shadow: 0 4px 14px rgba(20,40,60,.05); }
+    h2 { margin: 0 0 14px; color: #183b56; font-size: 21px; }
+    h3 { margin: 0 0 8px; }
+    .tag { display: inline-block; font-size: 13px; background: #eaf1f7; color: #183b56; padding: 2px 10px; border-radius: 20px; margin-bottom: 10px; }
+    form { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; }
+    input { flex: 1; min-width: 220px; padding: 11px 12px; border: 1px solid #b9c5d1; border-radius: 8px; font: inherit; }
+    button { border: 0; border-radius: 8px; padding: 10px 17px; font: inherit; cursor: pointer; background: #176b87; color: white; }
+    button:hover { filter: brightness(.94); }
+    button.danger { background: #b33b45; }
+    button.secondary { background: #687786; }
+    .stats { display: flex; gap: 12px; flex-wrap: wrap; margin: 14px 0; }
+    .stat { background: #f0f5f8; padding: 9px 14px; border-radius: 8px; }
+    ul { padding-right: 22px; }
+    .message { padding: 9px 12px; margin: 12px 0; border-radius: 8px; background: #fff5d9; color: #704d00; }
+    .success { background: #e5f6eb; color: #176238; }
+    .empty { color: #687786; background: #f6f7f9; padding: 10px; border-radius: 8px; }
+    .trainee-card { border: 1px solid #dce3eb; padding: 14px; margin: 10px 0; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .trainee-card:hover { background: #f7fafc; }
+    .trainee-card button { flex-shrink: 0; }
+    .details { margin-top: 14px; border-right: 4px solid #176b87; background: #f0f5f8; padding: 12px 15px; border-radius: 8px; }
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: 18px; z-index: 10; }
+    .modal { background: white; width: min(420px, 100%); padding: 22px; border-radius: 14px; box-shadow: 0 10px 35px rgba(0,0,0,.2); }
+    .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .hint { color: #596675; font-size: 14px; }
+    footer { text-align: center; color: #687786; padding: 16px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <h1>نظام التسجيل في الورش التدريبية</h1>
+      <p>حل تطبيقي لأسئلة امتحان تصميم مواقع تفاعلية متقدم باستخدام Vue.js 3</p>
+    </header>
+
+    <!-- السؤال الأول: Options API -->
+    <section id="question1" class="card">
+      <span class="tag">السؤال الأول — Options API</span>
+      <h2>{{ workshop.title }}</h2>
+      <p>إضافة متدرب جديد مع التحقق من الاسم والتسجيل السابق وسعة الورشة.</p>
+
+      <form @submit.prevent="registerTrainee">
+        <input v-model.trim="traineeName" type="text" placeholder="اكتب اسم المتدرب" />
+        <button type="submit">تسجيل المتدرب</button>
+      </form>
+
+      <div class="stats">
+        <div class="stat">السعة الكلية: <strong>{{ workshop.capacity }}</strong></div>
+        <div class="stat">عدد المسجلين: <strong>{{ workshop.trainees.length }}</strong></div>
+        <div class="stat">المقاعد المتبقية: <strong>{{ remainingSeats }}</strong></div>
+      </div>
+
+      <p v-if="message" class="message" :class="{ success: messageType === 'success' }">{{ message }}</p>
+
+      <h3>قائمة المتدربين</h3>
+      <ul v-if="workshop.trainees.length > 0">
+        <li v-for="(trainee, index) in workshop.trainees" :key="index">{{ trainee }}</li>
+      </ul>
+      <p v-else class="empty">لا يوجد متدربون مسجلون حتى الآن.</p>
+    </section>
+
+    <!-- السؤال الثاني: Composition API -->
+    <section id="question2" class="card">
+      <span class="tag">السؤال الثاني — Composition API</span>
+      <h2>إعادة بناء منطق التسجيل</h2>
+      <p>نفس شروط التسجيل السابقة، لكن باستخدام <code>ref()</code> داخل <code>setup()</code>.</p>
+
+      <form @submit.prevent="registerTrainee">
+        <input v-model.trim="traineeName" type="text" placeholder="اكتب اسم المتدرب" />
+        <button type="submit">تسجيل باستخدام Composition API</button>
+      </form>
+
+      <div class="stats">
+        <div class="stat">السعة الكلية: <strong>{{ capacity }}</strong></div>
+        <div class="stat">عدد المسجلين: <strong>{{ trainees.length }}</strong></div>
+        <div class="stat">المقاعد المتبقية: <strong>{{ remainingSeats }}</strong></div>
+      </div>
+
+      <p v-if="message" class="message" :class="{ success: messageType === 'success' }">{{ message }}</p>
+      <h3>قائمة المتدربين</h3>
+      <ul v-if="trainees.length > 0">
+        <li v-for="(trainee, index) in trainees" :key="index">{{ trainee }}</li>
+      </ul>
+      <p v-else class="empty">لا يوجد متدربون مسجلون حتى الآن.</p>
+    </section>
+
+    <!-- السؤال الثالث: Event Modifiers -->
+    <section id="question3" class="card">
+      <span class="tag">السؤال الثالث — Events & Event Modifiers</span>
+      <h2>بطاقات المتدربين وإلغاء التسجيل</h2>
+      <p>اضغط على البطاقة لعرض تفاصيل المتدرب. زر الإلغاء يفتح نافذة تأكيد دون تشغيل حدث البطاقة.</p>
+
+      <div v-if="trainees.length > 0">
+        <div class="trainee-card" v-for="(trainee, index) in trainees" :key="index" @click="showDetails(trainee)">
+          <strong>{{ trainee }}</strong>
+          <button class="danger" type="button" @click.stop="askCancel(trainee)">إلغاء التسجيل</button>
+        </div>
+      </div>
+      <p v-else class="empty">لا يوجد متدربون في القائمة.</p>
+
+      <div v-if="selectedTrainee" class="details">
+        تفاصيل المتدرب المحدد: <strong>{{ selectedTrainee }}</strong>
+      </div>
+      <p v-if="message" class="message" :class="{ success: messageType === 'success' }">{{ message }}</p>
+
+      <!-- .self يجعل الإغلاق عند الضغط على الخلفية نفسها فقط -->
+      <div v-if="showConfirm" class="overlay" @click.self="closeModal">
+        <div class="modal">
+          <h3>تأكيد إلغاء التسجيل</h3>
+          <p>هل أنت متأكد من إلغاء تسجيل المتدرب <strong>{{ traineeToCancel }}</strong>؟</p>
+          <div class="modal-actions">
+            <button class="danger" type="button" @click="confirmCancel">نعم، إلغاء التسجيل</button>
+            <button class="secondary" type="button" @click="closeModal">تراجع</button>
+          </div>
+          <p class="hint">الضغط داخل هذه النافذة لا يغلقها؛ الضغط على الخلفية يغلقها.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>نموذج تدريبي — تأكد من فهم الكود وتجربته قبل التسليم.</footer>
+  </main>
+
+  <script>
+    const { createApp, ref, computed } = Vue;
+
+    // السؤال الأول: Options API
+    createApp({
+      data() {
+        return {
+          workshop: {
+            title: 'Vue.js Advanced Workshop',
+            capacity: 3,
+            trainees: ['Ahmad', 'Sara']
+          },
+          traineeName: '',
+          message: '',
+          messageType: ''
+        };
+      },
+      computed: {
+        remainingSeats() {
+          return this.workshop.capacity - this.workshop.trainees.length;
+        }
+      },
+      methods: {
+        registerTrainee() {
+          const name = this.traineeName.trim();
+          this.messageType = 'error';
+
+          if (name === '') {
+            this.message = 'Name is required';
+            return;
+          }
+
+          if (this.workshop.trainees.includes(name)) {
+            this.message = 'Already registered';
+            return;
+          }
+
+          if (this.workshop.trainees.length >= this.workshop.capacity) {
+            this.message = 'Workshop is full';
+            return;
+          }
+
+          this.workshop.trainees.push(name);
+          this.traineeName = '';
+          this.message = 'Registration successful!';
+          this.messageType = 'success';
+        }
+      }
+    }).mount('#question1');
+
+    // السؤال الثاني: Composition API
+    createApp({
+      setup() {
+        const traineeName = ref('');
+        const trainees = ref(['Ahmad', 'Sara']);
+        const capacity = ref(3);
+        const message = ref('');
+        const messageType = ref('');
+        const remainingSeats = computed(() => capacity.value - trainees.value.length);
+
+        function registerTrainee() {
+          const name = traineeName.value.trim();
+          messageType.value = 'error';
+
+          if (name === '') {
+            message.value = 'Name is required';
+            return;
+          }
+
+          if (trainees.value.includes(name)) {
+            message.value = 'Already registered';
+            return;
+          }
+
+          if (trainees.value.length >= capacity.value) {
+            message.value = 'Workshop is full';
+            return;
+          }
+
+          trainees.value.push(name);
+          traineeName.value = '';
+          message.value = 'Registration successful!';
+          messageType.value = 'success';
+        }
+
+        return {
+          traineeName,
+          trainees,
+          capacity,
+          message,
+          messageType,
+          remainingSeats,
+          registerTrainee
+        };
+      }
+    }).mount('#question2');
+
+    // السؤال الثالث: أحداث متداخلة ومعدّلات الأحداث
+    createApp({
+      data() {
+        return {
+          trainees: ['Ahmad', 'Sara'],
+          selectedTrainee: '',
+          traineeToCancel: '',
+          showConfirm: false,
+          message: '',
+          messageType: ''
+        };
+      },
+      methods: {
+        showDetails(trainee) {
+          this.selectedTrainee = trainee;
+          this.message = '';
+        },
+        askCancel(trainee) {
+          this.traineeToCancel = trainee;
+          this.showConfirm = true;
+          this.message = '';
+        },
+        confirmCancel() {
+          const name = this.traineeToCancel;
+          this.trainees = this.trainees.filter(trainee => trainee !== name);
+
+          if (this.selectedTrainee === name) {
+            this.selectedTrainee = '';
+          }
+
+          this.message = 'تم إلغاء تسجيل ' + name + ' بنجاح.';
+          this.messageType = 'success';
+          this.closeModal();
+        },
+        closeModal() {
+          this.showConfirm = false;
+          this.traineeToCancel = '';
+        }
+      }
+    }).mount('#question3');
+  </script>
+</body>
+</html>
